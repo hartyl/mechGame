@@ -1,9 +1,10 @@
-Winw, Winh = love.graphics.getDimensions()
+local lg = love.graphics
+Winw, Winh = lg.getDimensions()
 K = {}
 local g3d = require 'g3d'
 local mech = require 'mech'
 --local plains = require 'plains'
-local plane = g3d.newModel {
+local m = {
   {-1,0,-1},
   {-1,0,1},
   {1,0,-1},
@@ -11,15 +12,9 @@ local plane = g3d.newModel {
   {1,0,1},
   {1,0,-1},
 }
+local plane = g3d.newModel(m)
 plane:setScale(100)
-local plane2 = g3d.newModel {
-  {-1,0,-1},
-  {-1,0,1},
-  {1,0,-1},
-  {-1,0,1},
-  {1,0,1},
-  {1,0,-1},
-}
+local plane2 = g3d.newModel(m)
 --plane:setTranslation(-50, 0, -50)
 plane2:setRotation(math.pi/2,0,0)
 plane2:setTranslation(-2, 2,5)
@@ -35,20 +30,28 @@ function love.update(dt)
   g3d.camera.firstPersonMovement(dt)
 end
 
+Scale = 4
+local can = lg.newCanvas(Winw/Scale,Winh/Scale,{msaa=0})
+can:setFilter("nearest","nearest")
+lg.setDefaultFilter("linear","linear",8)
 function love.draw()
+  lg.setCanvas{can, depth=true, stencil=true}
+  lg.clear()
   camera.position:copy(camera.position + (mech.body.pos - mech.forward * 2 - camera.position) * .01)
-  love.graphics.setColor(.5,.5,.5,1)
+  lg.setColor(.5,.5,.5,1)
   plane:draw()
-  love.graphics.setColor(1,1,1,1)
+  lg.setColor(1,1,1,1)
   plane2:draw()
   mech.draw()
   --plains.draw()
-  DrawShadows()
-  love.graphics.setColor(1,1,1,1)
-  love.graphics.setShader()
-  love.graphics.print(love.timer.getFPS(), 64,64)
-  --love.graphics.print(camera.position.x .. "\n" .. camera.position.y .. "\n" .. camera.position.z)
-  love.graphics.print(mech.foot1.pos.y .. "\n" .. mech.foot1.pos.y .. "\n" .. camera.position.z)
+  --DrawShadows()
+  lg.setCanvas()
+  lg.draw(can, 0, Winh, 0, Scale, -Scale)
+  lg.setColor(1,1,1,1)
+  lg.setShader()
+  lg.print(love.timer.getFPS(), 64,64)
+  --lg.print(camera.position.x .. "\n" .. camera.position.y .. "\n" .. camera.position.z)
+  lg.print(mech.foot1.pos.y .. "\n" .. mech.foot1.pos.y .. "\n" .. camera.position.z)
 end
 
 local vec = require 'g3d'.vector

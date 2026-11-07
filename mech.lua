@@ -17,6 +17,7 @@ local mech = {
   shoulder2 = newPart({ 0, 1, 0 }, .15),
   head = newPart({ 0, 1, 0 }, .25),
 }
+Lastiframe = 0
 local body = mech.body
 body.parent = { pos = { 0, 0, 0 } }
 local hip1 = mech.hip1
@@ -47,7 +48,8 @@ chest.len = hipLen * .5
 mech.head.len = hipLen * .5
 
 local shoulderLen = .6
-local walking = require 'scripts.animation' "animations/Walking.obj"
+--local walking = require 'scripts.animation' "animations/Walking.obj"
+local walking = require 'scripts.animation' "animations/Crouch Walking.obj"
 local stopWalking = require 'scripts.animation' "animations/Stop Walking.obj"
 local run = require 'scripts.animation' "animations/run.obj"
 --walking = run
@@ -60,6 +62,12 @@ local speed = 1
 local mul = .3
 function mech.update(dt)
   frame = frame + 24 * dt * speed
+  if fcurves ~= walking and K.w and not K.lctrl then
+    fcurves = walking
+  end
+  if fcurves ~= run and K.w and K.lctrl then
+    fcurves = run
+  end
   if iframe >= #fcurves.Middle["Hips"] then
     frame = 1
     iframe = 0
@@ -67,24 +75,18 @@ function mech.update(dt)
       if not K.w then
         fcurves = stopWalking
       end
-      mirror = not mirror
+      if fcurves ~= walking then
+        mirror = not mirror
+      end
     elseif fcurves == stopWalking then
       if K.w then
         mirror = not mirror
       else
         frame = #fcurves.Middle["Hips"] - 1
+        foot1.air = 0
+        foot2.air = 0
       end
     end
-  end
-  if fcurves ~= walking and K.w and not K.lctrl then
-    fcurves = walking
-    iframe = 1
-    frame = 1
-  end
-  if fcurves ~= run and K.w and K.lctrl then
-    fcurves = run
-    iframe = 1
-    frame = 1
   end
   local pf = frame - iframe
   local nf = 1 - (frame - iframe)
@@ -107,6 +109,11 @@ function mech.update(dt)
         pos = "Middle"
       end
       self.last = self.next
+      if not fcurves[pos][s] or not fcurves[pos][s][iframe] then
+        iframe = Lastiframe*0+1
+        assert(fcurves[pos][s][iframe], table.concat({pos, s, iframe, Lastiframe or ""},"; "))
+      end
+      Lastiframe = iframe
       local n = vec(fcurves[pos][s][iframe])
       local m = (mirror and -1 or 1)
       local len = -(vec { n.z, 0, n.x }) * m
@@ -126,32 +133,59 @@ function mech.update(dt)
     local r
     r = self.last * nf
     r = r + self.next * pf
-    local delta = (r + self.parent.pos - self.pos) * (mul * (str or 1))
-    local d = 2
-    self.pos = self.pos + delta * (((1 - self.gnd) + (d - 1)) / d)
+    local spd = self.pos - self.Pos
+    local delta = (r + self.parent.pos - self.pos) * (mul * (str or 1)) - spd * .1
+    local pspd = self.parent.pos - self.parent.Pos
+    self.pos = self.pos + delta - (spd)*.5
     self.parent.pos = self.parent.pos - delta
   end
-  if not K.x then
-    lFcurve(chest, "Spine2", 2)
-    lFcurve(tummy, "Spine", 2)
-    lFcurve(hip1, "LeftUpLeg")
-    lFcurve(hip2, "RightUpLeg")
-    lFcurve(mech.head, "Head")
-    lFcurve(knee1, "LeftLeg", 1.3)
-    lFcurve(knee2, "RightLeg", 1.3)
-    lFcurve(foot1, "LeftFoot", 2)
-    lFcurve(foot2, "RightFoot", 2)
-    lFcurve(shoulder1, "LeftShoulder")
-    lFcurve(shoulder2, "RightShoulder")
-  end
-  for i, v in next, mech do
-    if type(v) == "table" then
-      if v.len then v:dstick(v.parent, v.len) end
-      if v.applyS then v:applyS(dt) end
+  for _=1,1 do
+    if not K.x then
+        if not K.c then
+      lFcurve(chest, "Spine2")
+      lFcurve(tummy, "Spine")
+      lFcurve(hip1, "LeftUpLeg")
+      lFcurve(hip2, "RightUpLeg")
+      lFcurve(mech.head, "Head")
+      lFcurve(shoulder1, "LeftShoulder")
+      lFcurve(shoulder2, "RightShoulder")
+        end
+      if not K.space then
+        lFcurve(knee1, "LeftLeg")
+        lFcurve(knee2, "RightLeg")
+        lFcurve(foot1, "LeftFoot")
+        lFcurve(foot2, "RightFoot")
+      end
     end
+    local prevMech = {}
+    for _, v in next, mech do
+      if type(v) == "table" and v.parent then
+        prevMech[_] = newPart({0,0,0},v.size,v.len)
+        prevMech[_].pos:copy(v.parent.pos)
+      end
+    end
+    for _, v in next, mech do
+      if type(v) == "table" and v.applyS then
+        if v.len then v:dstick(prevMech[_], v.len) end
+        v:applyS(dt)
+      end
+    end
+    -- [[
+    local footg = (mirror and (foot2.pos.y > foot1.pos.y) or (foot2.pos.y >= foot1.pos.y)) and foot1 or foot2
+    if vec.dotProduct(vec.unpackD(footg.Pos - footg.pos, mech.forward))>0 then
+      local y = footg.pos.y
+      footg.pos:copy(footg.Pos)
+      footg.pos.y = y
+    end
+    --]]
   end
   if K.w then
-    body.pos = body.pos + mech.forward * dt * 4
+    body.pos = body.pos + mech.forward * dt * 0
+  end
+  for _, v in next, mech do
+    if type(v) == "table" and v.applyG then
+      v:applyG(dt)
+    end
   end
 end
 

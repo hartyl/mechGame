@@ -32,11 +32,16 @@ return function(path)
   local neck = fcurves.Middle.Neck
   local spine1 = fcurves.Middle.Spine1
   local spine2 = fcurves.Middle.Spine2
-  for i,v in next, neck do
-    head[i] = {vec.add(vec.unpackD(head[i] , v))}
-  end
-  for i,v in next, spine2 do
-    spine1[i] = {vec.add(vec.unpackD(spine1[i] , v))}
+  for p1, p2 in next, {
+    [neck]=head, [spine1]=spine2,
+    [fcurves.Left.ToeBase]=fcurves.Left.Toe_End,
+    [fcurves.Right.ToeBase]=fcurves.Right.Toe_End,
+    [fcurves.Left.Foot]=fcurves.Left.ToeBase,
+    [fcurves.Right.Foot]=fcurves.Right.ToeBase,
+  } do
+    for i,v in next, p1 do
+      p2[i] = {vec.add(vec.unpackD(p2[i] , v))}
+    end
   end
   return fcurves
 end

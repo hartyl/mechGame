@@ -4,7 +4,7 @@ local unpack = vec.unpack
 local PART = {}
 PART.__index = PART
 
-local gravity = vec { 0, .5, 0 }
+local gravity = vec { 0, .25, 0 }
 
 function PART:getFloor()
   return 0 - self.size
@@ -27,12 +27,11 @@ function PART:applyG(dt)
 end
 
 function PART:applyS(dt)
-  self:applyG(dt)
   local Pos = self.pos
   local spd = (self.pos - self.Pos)
   local y = spd.y
-  --spd = spd * self.air
-  --spd = spd * (1-self.gnd*.1)
+  spd = spd * self.air
+  spd = spd * (1-self.gnd)
   spd.y = y
   self.pos = self.pos + spd
   self.Pos = Pos

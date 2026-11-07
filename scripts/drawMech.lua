@@ -52,7 +52,7 @@ function DrawShadows()
   local color = { love.graphics.getColor() }
   love.graphics.setStencilTest("equal", 0)
   love.graphics.setColor(0, 0, 0, .1)
-    love.graphics.setShader(shadow.shader)
+  --love.graphics.setShader(shadow.shader)
   for _, pos in next, sPos do
     shadow:setTranslation(g3d.vector.unpack(pos))
     --shadow:setScale(pos[4])
@@ -60,6 +60,7 @@ function DrawShadows()
     love.graphics.setMeshCullMode "front"
     shadow:updateMatrixTranslation()
     love.graphics.draw(shadow.mesh)
+    break
   end
 
   love.graphics.setMeshCullMode "none"
@@ -68,6 +69,7 @@ function DrawShadows()
   love.graphics.setDepthMode("lequal", true)
   sPos = {}
 end
+
 
 local function drawP(self)
   local d, p = g3d.camera.getDirectionPitch()
