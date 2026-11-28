@@ -15,43 +15,87 @@ local m = {
 local plane = g3d.newModel(m)
 plane:setScale(100)
 local plane2 = g3d.newModel(m)
+lg.setDefaultFilter("nearest", "nearest")
+Plane = g3d.newModel("assets/wavefront/map.obj", "assets/tileset.png", nil, nil, nil, 1, nil, nil, {v=1})
 --plane:setTranslation(-50, 0, -50)
 plane2:setRotation(math.pi/2,0,0)
 plane2:setTranslation(-2, 2,5)
 plane2:setScale(10,10,10)
+Plane:setScale(4,-4,4)
 
 LOL = 0
 
 local camera = g3d.camera
 camera.updateGameProjection()
 camera.lookAt(0,-1,3,0,-1,4)
-function love.update(dt)
+require 'scripts.bullets'
+goodBullets = {}
+badBullets = {}
+local blocks = require 'scripts.blocks'
+
+NewBlock(0,-3,0,10,10,10)
+local function gameplayUpdate(dt)
   mech.update(dt)
+  BulletsUpdate(goodBullets,dt)
+  BulletsUpdate(badBullets,dt)
   g3d.camera.firstPersonMovement(dt)
+end
+
+function love.update(dt)
+  gameplayUpdate(dt)
+  if K.m1 then
+    K.m1 = K.m1 + 1
+  end
+  if K.m2 then
+    K.m2 = K.m2 + 1
+  end
+  if K.m3 then
+    K.m3 = K.m3 + 1
+  end
+  if K.mw then
+    K.mw = nil
+  end
 end
 
 Scale = 4
 local can = lg.newCanvas(Winw/Scale,Winh/Scale,{msaa=0})
 can:setFilter("nearest","nearest")
 lg.setDefaultFilter("linear","linear",8)
-function love.draw()
+local function gameplayDraw()
   lg.setCanvas{can, depth=true, stencil=true}
   lg.clear()
   camera.position:copy(camera.position + (mech.body.pos - mech.forward * 2 - camera.position) * .01)
+  camera.position.y = mech.body.pos.y - ((mech.body.pos.x-camera.position.x)^2+(mech.body.pos.z-camera.position.z)^2)^.5*.5
+  local ray, posx, posy, posz, nx, ny, nz = Plane:rayIntersection(
+    g3d.vector.unpackD(mech.body.Pos,camera.position-mech.body.Pos)
+    )
+  if ray and ray < 1.0 then
+    local n = .0
+    camera.position:copy{posx+nx*n, posy+ny*n, posz+nz*n}
+  end
   lg.setColor(.5,.5,.5,1)
-  plane:draw()
+  --plane:draw()
+  Plane:draw()
   lg.setColor(1,1,1,1)
   plane2:draw()
+  BulletsDraw(goodBullets)
+  lg.setColor(1,.5,.5,1)
+  BulletsDraw(badBullets)
+  --DrawBlocks()
+  DrawLights()
+  DrawShadows()
   mech.draw()
   --plains.draw()
-  --DrawShadows()
   lg.setCanvas()
+  lg.setShader()
   lg.draw(can, 0, Winh, 0, Scale, -Scale)
   lg.setColor(1,1,1,1)
-  lg.setShader()
   lg.print(love.timer.getFPS(), 64,64)
   --lg.print(camera.position.x .. "\n" .. camera.position.y .. "\n" .. camera.position.z)
-  lg.print(mech.foot1.pos.y .. "\n" .. mech.foot1.pos.y .. "\n" .. camera.position.z)
+  lg.print(LOL or "")
+end
+function love.draw()
+  gameplayDraw()
 end
 
 local vec = require 'g3d'.vector
@@ -60,10 +104,7 @@ function love.mousemoved(_, _, dx, dy)
   camera.firstPersonLook(dx, dy, true)
   local dir,pit = camera.getDirectionPitch()
   mech.forward:set(math.cos(dir),0, math.sin(dir))
-  mech.right:set(math.sin(dir),0, math.cos(dir))
-  if love.mouse.isDown(1) then
-    mech.tummy.pos = mech.tummy.pos + vec{dx/10,0,dy/10}
-  end
+  mech.right:set(-math.sin(dir),0, math.cos(dir))
 end
 
 function love.keypressed(k)
@@ -80,4 +121,14 @@ end
 
 function love.keyreleased(k)
   K[k] = false
+end
+
+function love.mousepressed(x,y,b,t,p)
+  K["m" .. b] = 1
+end
+function love.mousereleased(x,y,b,t,p)
+  K["m" .. b] = nil
+end
+function love.wheelmoved(_,y)
+  K["mw"] = y > 0 and 1 or -1
 end

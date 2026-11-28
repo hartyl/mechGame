@@ -4,5 +4,5 @@ function love.conf(t)
   t.window.title = "mech thingy"
   t.window.resizable = true
   --t.window.fullscreen = true
-  --t.window.vsync = 0
+  t.window.vsync = 0
 end

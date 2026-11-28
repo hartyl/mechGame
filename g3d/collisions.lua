@@ -338,9 +338,9 @@ local function findClosest(self, verts, func, ...)
             translation_z = self.translation[3]
         end
         if self.scale then
-            scale_x = self.scale[1]
-            scale_y = self.scale[2]
-            scale_z = self.scale[3]
+            scale_x = self.scale[1] or 1
+            scale_y = self.scale[2] or 1
+            scale_z = self.scale[3] or 1
         end
     end
 
@@ -348,9 +348,9 @@ local function findClosest(self, verts, func, ...)
         -- apply the function given with the arguments given
         -- also supply the points of the current triangle
         local n_x, n_y, n_z = vectorNormalize(
-            verts[v][6]*scale_x,
-            verts[v][7]*scale_x,
-            verts[v][8]*scale_x
+            (verts[v][6])*scale_x,
+            (verts[v][7])*scale_x,
+            (verts[v][8])*scale_x
         )
 
         local length, wx,wy,wz, nx,ny,nz = func(

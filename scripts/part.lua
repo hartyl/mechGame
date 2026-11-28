@@ -10,30 +10,27 @@ function PART:getFloor()
   return 0 - self.size
 end
 
-function PART:applyG(dt)
-  local gnd = self:getFloor()
-  if self.pos.y < gnd then
-    self.air = 1
-    self.gnd = math.max(self.gnd - dt*2, 0)
+function PART:applyG(dt, slide)
+--  local gnd = self:getFloor()
+--  if self.pos.y < gnd then
+    --self.air = 1
+    --self.gnd = math.max(self.gnd - dt*2, 0)
     self.pos = self.pos + gravity * dt
-  else
-    self.air = math.max(self.air - dt*2, 0)
-    self.gnd = 1
-    --self.pos = self.Pos
-    self.pos.y = gnd
-    --self.Pos = (self.pos + self.Pos) * .5
-    self.Pos:copy(self.pos)
-  end
+--  else
+--    self.air = math.max(self.air - dt*2, 0)
+--    self.gnd = 1
+--    --self.pos = self.Pos
+--    self.pos.y = gnd
+--    if not slide then
+--      self.Pos = (self.pos + self.Pos) * .5
+--      --self.Pos:copy(self.pos)
+--    end
+--  end
 end
 
 function PART:applyS(dt)
   local Pos = self.pos
-  local spd = (self.pos - self.Pos)
-  local y = spd.y
-  spd = spd * self.air
-  spd = spd * (1-self.gnd)
-  spd.y = y
-  self.pos = self.pos + spd
+  self.pos = self.pos + self.pos - self.Pos
   self.Pos = Pos
 end
 
@@ -84,7 +81,7 @@ end
 return function(pos, size, len)
   return setmetatable({
     pos = vec(pos),
-    Pos = vec { unpack(pos) },
+    Pos = vec { vec.unpack(pos) },
     air = 0,
     gnd = 0,
     size = size,

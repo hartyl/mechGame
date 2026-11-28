@@ -42,17 +42,20 @@ model.shader = Shader.shader
 ---@param noMap boolean?
 ---@param vertexFormat table?
 ---@return table
-local function newModel(verts, texture, translation, rotation, scale, noMap, vertexFormat, mode)
+local function newModel(verts, texture, translation, rotation, scale, noMap, vertexFormat, mode, flip)
   local self = setmetatable({}, model)
   local map, bones
 
+  if type(texture) == "string" then
+    texture = love.graphics.newImage(texture)
+  end
   self.texture = texture
   -- if verts is a string, use it as a path to a .obj file
   -- otherwise verts is a table, use it as a model defintion
   -- vertex handling, as a table
   if type(verts) == "string" then
     local spheres
-    verts, map, spheres, bones = loadObjFile(verts, nil, nil, noMap)
+    verts, map, spheres, bones = loadObjFile(verts, flip and flip.u, flip and flip.v, noMap)
     self.spheres = #spheres > 0 and spheres or nil
   end
   self.verts = verts
