@@ -76,7 +76,7 @@ function PART:transferS(other, dir, weight)
 end
 
 ---@param pos vector
----@param size number?
+---@param size number
 ---@param len number?
 return function(pos, size, len)
   return setmetatable({

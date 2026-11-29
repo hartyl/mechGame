@@ -173,6 +173,12 @@ function mech.update(dt)
     --b.Pos = cam.position
     b.desacc = .995
   end
+  if K.m2 == 1 then
+    Nodes[#Nodes+1] = {vec.unpack(body.pos)}
+  end
+  if K.c and K.lctrl then
+    CopyNodes()
+  end
   for i,v in next, badBullets do
     if -(v.pos-body.pos) < 1 then
       body.pos = body.pos + (v.pos-v.Pos)*.4
@@ -192,7 +198,7 @@ function mech.update(dt)
     body.Pos.x, body.Pos.y-1, body.Pos.z,
     0,1,0
     )
-  LOL = ray or ""
+
   local rayMargin = .1
   if ray and ray < 3+rayMargin and ray >= rayMargin then
     if body.pos.y >= body.Pos.y then
@@ -218,7 +224,7 @@ function mech.update(dt)
     body.Pos.x, body.Pos.y, body.Pos.z,
     vec.unpack(raydir)
     )
-  LOL = LOL .. "\n" .. (ray or "")
+
   if ray and ray <= 1 then
     body.pos.x = body.Pos.x + nx*(ray*.1)
     body.pos.z = body.Pos.z + nz*(ray*.1)
@@ -226,12 +232,12 @@ function mech.update(dt)
     body.Pos.z = body.pos.z
   end
   --if BlockAtPos {body.Pos.x, body.Pos.y, body.pos.z} then
-  if Plane:capsuleIntersection(
-    body.Pos.x, body.Pos.y-.15, body.pos.z,
-    body.Pos.x, body.Pos.y+.5,  body.pos.z,
-    .2) == 0 then
-    --body.pos.z = body.Pos.z
-  end
+  --if Plane:capsuleIntersection(
+  --  body.Pos.x, body.Pos.y-.15, body.pos.z,
+  --  body.Pos.x, body.Pos.y+.5,  body.pos.z,
+  --  .2) == 0 then
+  --  --body.pos.z = body.Pos.z
+  --end
   if K.space then
     if body.gnd == 1 then
       body.pos = body.pos + {0,-10*dt,0}
@@ -251,7 +257,7 @@ function mech.draw()
   --drawP(body)
   lg.setColor(.7, .7, .7, 1)
   drawP(tummy, 1)
-  drawP(chest, 1, 50)
+  drawP(chest, 1, {1,1,1,.1,50})
   drawP(mech.head)
   lg.setColor(.2, .2, .2, 1)
   drawP(hip1, 1)

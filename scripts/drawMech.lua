@@ -25,10 +25,10 @@ shadow.mesh:setVertexMap{
 } --]]
 shadow:setRotation(math.pi / 4, math.pi / 4, math.pi / 4)
 
-local circle = g3d.newModel("circle.obj")
+local circle = g3d.newModel("assets/wavefront/circle.obj")
 --local dir = {1,1,1}
 local sPos = { { 0, 0, 0 } }
-local lPos = { { 0, 0, 0 } }
+local lPos = { { 0, 0, 0, 0,0,0,0,0 } }
 shadow:instanciate(sPos)
 local function myStencilFunction()
   lg.draw(shadow.mesh)
@@ -44,11 +44,8 @@ local function drawS(self)
   p[4] = self.size - 1
   sPos[#sPos+1] = p
 end
-local function drawLi(pos, size)
+local function drawLi(pos, r,g,b,a, size)
   --sPos = {}
-  local p = { g3d.vector.unpack(pos) }
-  p[4] = -size
-  lPos[#lPos+1] = p
 end
 shadow.shader = lg.newShader(g3d.shader.path, [[
 vec4 effect(vec4 color, Image tex, vec2 texture_coords, vec2 screen_coords){
@@ -92,7 +89,9 @@ function DrawLights()
   lg.setShader(shadow.shader)
   lg.setDepthMode("gequal", false)
   for _, pos in next, lPos do
-    shadow:setScale(pos[4] or 0)
+    assert(pos[5], #pos)
+    love.graphics.setColor(pos[4],pos[5],pos[6],pos[7])
+    shadow:setScale(pos[8] or 0)
     shadow:setTranslation(g3d.vector.unpack(pos))
     shadow:updateMatrixTranslation()
     shadow.shader:send("modelMatrix", shadow.matrix)
@@ -102,7 +101,6 @@ function DrawLights()
     lg.draw(light.mesh)
     --break
   end
-
   lg.setMeshCullMode "none"
   lg.setStencilTest()
   lg.setColor(color)
@@ -122,7 +120,18 @@ local function drawP(self, drawShadow, drawLight)
     drawS(self)
   end
   if drawLight then
-    drawLi(self.pos, self.size*drawLight)
+    assert(type(drawLight)=="table")
+    assert(drawLight[1])
+    assert(drawLight[2])
+    assert(drawLight[3])
+    assert(drawLight[4])
+    local p = { g3d.vector.unpack(self.pos) }
+    p[4] = drawLight[1] or 1
+    p[5] = drawLight[2] or 1
+    p[6] = drawLight[3] or 1
+    p[7] = drawLight[4] or 1
+    p[8] = -self.size*drawLight[5]
+    lPos[#lPos+1] = p
   end
 end
 

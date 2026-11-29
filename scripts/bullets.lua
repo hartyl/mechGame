@@ -6,7 +6,8 @@ end
 function BulletsUpdate(bullets,dt)
   for i,v in next, bullets do
     if v.desacc then
-      v.Pos = (v.Pos*v.desacc + v.pos*(1-v.desacc))
+      local desacc = v.desacc
+      v.Pos = (v.Pos*desacc + v.pos*(1-desacc))
       if -(v.Pos - v.pos) < 2^-3 then
         BulletDestroy(bullets,i)
         goto restart
@@ -18,18 +19,17 @@ function BulletsUpdate(bullets,dt)
 end
 
 local drawP, drawL = unpack(require 'scripts.drawMech')
-function BulletsDraw(bullets)
+function BulletsDraw(bullets, light)
   for i=#bullets,1,-1 do
     local v = bullets[i]
-    drawP(v, _, 10)
+    drawP(v, _, light)
   end
-  love.graphics.setShader()
 end
 
 local newPart = require 'scripts.part'
-function NewBullet(bullets,pos)
+function NewBullet(bullets,pos, desacc)
   local b = newPart(pos, 1)
+  b.desacc = desacc or .95
   bullets[#bullets+1] = b
   return b
 end
-

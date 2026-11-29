@@ -1,8 +1,10 @@
 local lg = love.graphics
+Timer = 0
 Winw, Winh = lg.getDimensions()
 K = {}
 local g3d = require 'g3d'
 local mech = require 'mech'
+Mech = mech
 --local plains = require 'plains'
 local m = {
   {-1,0,-1},
@@ -14,13 +16,9 @@ local m = {
 }
 local plane = g3d.newModel(m)
 plane:setScale(100)
-local plane2 = g3d.newModel(m)
 lg.setDefaultFilter("nearest", "nearest")
 Plane = g3d.newModel("assets/wavefront/map.obj", "assets/tileset.png", nil, nil, nil, 1, nil, nil, {v=1})
 --plane:setTranslation(-50, 0, -50)
-plane2:setRotation(math.pi/2,0,0)
-plane2:setTranslation(-2, 2,5)
-plane2:setScale(10,10,10)
 Plane:setScale(4,-4,4)
 
 LOL = 0
@@ -31,14 +29,16 @@ camera.lookAt(0,-1,3,0,-1,4)
 require 'scripts.bullets'
 goodBullets = {}
 badBullets = {}
-local blocks = require 'scripts.blocks'
+local newEnemy = require 'scripts.enemy.basic'
+Enemies = {newEnemy{0,0,0}}
 
-NewBlock(0,-3,0,10,10,10)
 local function gameplayUpdate(dt)
+  Timer = Timer + dt
   mech.update(dt)
   BulletsUpdate(goodBullets,dt)
   BulletsUpdate(badBullets,dt)
   g3d.camera.firstPersonMovement(dt)
+  EnemyMove(Enemies, dt)
 end
 
 function love.update(dt)
@@ -77,13 +77,15 @@ local function gameplayDraw()
   --plane:draw()
   Plane:draw()
   lg.setColor(1,1,1,1)
-  plane2:draw()
-  BulletsDraw(goodBullets)
+  BulletsDraw(goodBullets, {1,1,1,.5,10})
   lg.setColor(1,.5,.5,1)
-  BulletsDraw(badBullets)
-  --DrawBlocks()
+  BulletsDraw(badBullets, {1,.2,.2,.3,10})
+  lg.setColor(1,.2,.2,1)
+  EnemyDraw(Enemies)
   DrawLights()
   DrawShadows()
+  love.graphics.setColor(.1,.1,1,1)
+  DrawNodes()
   mech.draw()
   --plains.draw()
   lg.setCanvas()
