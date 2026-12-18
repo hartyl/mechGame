@@ -28,7 +28,7 @@ end
 
 local newPart = require 'scripts.part'
 function NewBullet(bullets,pos, desacc)
-  local b = newPart(pos, 1)
+  local b = newPart(pos, .25)
   b.desacc = desacc or .95
   bullets[#bullets+1] = b
   return b

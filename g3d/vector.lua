@@ -40,10 +40,14 @@ vector = setmetatable(vector, {
 })
 
 function vector.__sub(a, b)
+  assert(type(a)=="table", "left operator is " .. type(a))
+  assert(type(b)=="table", "right operator is " .. type(b))
   return vector { a[1] - b[1], a[2] - b[2], a[3] - b[3] }
 end
 
 function vector.__add(a, b)
+  assert(type(a)=="table", "left operator is " .. type(a))
+  assert(type(b)=="table", "right operator is " .. type(b))
   return vector { a[1] + b[1], a[2] + b[2], a[3] + b[3] }
 end
 

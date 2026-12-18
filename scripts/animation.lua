@@ -4,7 +4,7 @@ return function(path)
   local file = love.filesystem.read(path)
   local pos = "Middle"
   local boneName = nil
-  local scale = 2
+  local scale = 2/8
   for line in file:gmatch '(.-)\n' do
     if line:find '^%u' then
       boneName = line:match "^%u +(.+)$"

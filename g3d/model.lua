@@ -23,10 +23,10 @@ model.__index = model
 -- that being the standard vertexFormat and basic 3D shader
 model.vertexFormat = {
   { "VertexPosition", "float", 3 },
-  { "VertexTexCoord", "float", 2 },
+  --{ "VertexTexCoord", "float", 2 },
   { "VertexNormal",   "float", 3 },
   { "VertexColor",    "byte",  4 },
-  { "groupId",        "float", 1 },
+  --{ "groupId",        "float", 1 },
 }
 model.shader = Shader.shader
 
@@ -43,9 +43,11 @@ model.shader = Shader.shader
 ---@param vertexFormat table?
 ---@return table
 local function newModel(verts, texture, translation, rotation, scale, noMap, vertexFormat, mode, flip)
+  noMap = true
   local self = setmetatable({}, model)
   local map, bones
 
+  noMap = true
   if type(texture) == "string" then
     texture = love.graphics.newImage(texture)
   end
@@ -56,7 +58,7 @@ local function newModel(verts, texture, translation, rotation, scale, noMap, ver
   if type(verts) == "string" then
     local spheres
     verts, map, spheres, bones = loadObjFile(verts, flip and flip.u, flip and flip.v, noMap)
-    self.spheres = #spheres > 0 and spheres or nil
+    self.empties = next(spheres) and spheres or nil
   end
   self.verts = verts
   self.vertexFormat = vertexFormat or self.vertexFormat

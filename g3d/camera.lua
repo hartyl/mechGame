@@ -165,24 +165,24 @@ function camera.firstPersonMovement(dt)
   -- collect inputs
   Crux "start FPS"
   local speed = self.speed * (K['lctrl'] and 2^-4 or 2^-6)
-  local moveX = (K["w"] and 1 or 0) + (K["s"] and -1 or 0)
-  local moveZ = (K["d"] and 1 or 0) + (K["a"] and -1 or 0)
-  local moveY = (K["lshift"] and 1 or 0) + (K["space"] and -1 or 0)
+  --local moveX = (K["w"] and 1 or 0) + (K["s"] and -1 or 0)
+  --local moveZ = (K["d"] and 1 or 0) + (K["a"] and -1 or 0)
+  --local moveY = (K["lshift"] and 1 or 0) + (K["space"] and -1 or 0)
   Crux "  -- collect inputs"
 
-  if moveY ~= 0 then
-    self.position.y = self.position.y + moveY * speed * dt
-    camera.moved = true
-  end
+  --if moveY ~= 0 then
+  --  self.position.y = self.position.y + moveY * speed * dt
+  --  camera.moved = true
+  --end
 
   Crux "if moveZ"
   -- rotate input according to camera, make speed uniform on any direction
-  if moveX ~= 0 or moveZ ~= 0 then
-    local angle = atan2(moveZ, moveX)
-    self.position.x = self.position.x + cos(direction + angle) * speed * dt
-    self.position.z = self.position.z + sin(direction + angle) * speed * dt
-    camera.moved = true
-  end
+  --if moveX ~= 0 or moveZ ~= 0 then
+  --  local angle = atan2(moveZ, moveX)
+  --  self.position.x = self.position.x + cos(direction + angle) * speed * dt
+  --  self.position.z = self.position.z + sin(direction + angle) * speed * dt
+  --  camera.moved = true
+  --end
   Crux "rotate according"
 
   -- update the camera's in the shader, unless unnecessary
